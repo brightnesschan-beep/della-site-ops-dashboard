@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>站内运营诊断看板 · 加密访问</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: rgba(29, 78, 216, 0.12);
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --shadow: 0 18px 42px rgba(15, 23, 42, 0.10);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --error: #f87171;
+      --error-bg: rgba(239, 68, 68, 0.14);
+      --error-border: rgba(239, 68, 68, 0.35);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .gate {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 416px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 32px 28px;
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .theme-btn {
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { color: var(--ink); border-color: var(--primary); }
+    .label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input {
+      width: 100%;
+      padding: 10px 42px 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .peek-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .peek-btn:hover { color: var(--ink); }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 20px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .err {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error);
+      font-size: 12.5px;
+    }
+    .foot {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    #appFrame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: var(--bg);
+    }
+  </style>
+</head>
+<body>
+  <div id="authGate" class="gate">
+    <div class="card">
+      <div class="head">
+        <div class="brand">
+          <div class="mark">OPS</div>
+          <div>
+            <h1 class="title">站内运营诊断看板</h1>
+            <p class="sub">端到端 AES-256-GCM 静态加密查看器</p>
+          </div>
+        </div>
+        <button id="btnTheme" type="button" class="theme-btn">深色</button>
+      </div>
+
+      <form id="unlockForm" autocomplete="off">
+        <label class="label" for="passInput">访问口令</label>
+        <div class="input-wrap">
+          <input id="passInput" type="password" class="input" placeholder="请输入查看口令" autocomplete="current-password" required />
+          <button id="btnPeek" type="button" class="peek-btn" aria-label="切换显示口令">显示</button>
+        </div>
+        <label class="check-row">
+          <input id="chkRemember" type="checkbox" checked />
+          <span>在此浏览器记住登录状态（30 天）</span>
+        </label>
+        <button id="btnSubmit" type="submit" class="btn">解密进入看板</button>
+        <div id="errBox" class="err hidden" role="alert"></div>
+      </form>
+
+      <div class="foot">
+        安全说明：页面数据包在浏览器本地使用 PBKDF2-HMAC-SHA256 与 AES-256-GCM 解密，仓库与网络传输中均不含任何明文经营指标或访问凭据。
+      </div>
+    </div>
+  </div>
+
+  <iframe id="appFrame" class="hidden" sandbox="allow-scripts" title="Site Operations Dashboard"></iframe>
+
+  <script>
+  (function () {
+    "use strict";
+    const BUNDLE_URL = "./data/site_ops.enc.json";
+    const STORAGE_KEY = "site_ops_enc_pass_v1";
+    const THEME_KEY = "site_ops_theme_v1";
+    const REMEMBER_MS = 30 * 24 * 60 * 60 * 1000;
+
+    const $ = (id) => document.getElementById(id);
+    let cachedBundle = null;
+
+    function getTheme() {
+      return document.documentElement.getAttribute("data-theme") || "light";
+    }
+    function applyTheme(t, syncFrame = true) {
+      const next = t === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      $("btnTheme").textContent = next === "dark" ? "浅色" : "深色";
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
+      if (syncFrame && $("appFrame").contentWindow && !$("appFrame").classList.contains("hidden")) {
+        try { $("appFrame").contentWindow.postMessage({ type: "set-theme", theme: next }, "*"); } catch {}
+      }
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function fetchBundle() {
+      if (cachedBundle) return cachedBundle;
+      const res = await fetch(`${BUNDLE_URL}?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-store", credentials: "omit" });
+      if (!res.ok) throw new Error(`数据包加载失败 (HTTP ${res.status})`);
+      cachedBundle = await res.json();
+      return cachedBundle;
+    }
+
+    async function decryptHtml(bundle, passphrase) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error("当前浏览器环境不支持 Web Crypto（请通过 HTTPS 链接打开）");
+      }
+      const enc = new TextEncoder();
+      const keyMat = await window.crypto.subtle.importKey("raw", enc.encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]);
+      const aesKey = await window.crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: b64ToBytes(bundle.salt),
+          iterations: Number(bundle.iter || 200000),
+          hash: "SHA-256",
+        },
+        keyMat,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      try {
+        const plain = await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: b64ToBytes(bundle.iv), tagLength: 128 },
+          aesKey,
+          b64ToBytes(bundle.ct)
+        );
+        return new TextDecoder("utf-8", { fatal: true }).decode(plain);
+      } catch {
+        throw new Error("访问口令不正确，请核对后重试");
+      }
+    }
+
+    function showError(msg) {
+      const box = $("errBox");
+      if (!msg) { box.classList.add("hidden"); box.textContent = ""; return; }
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function savePass(pass, remember) {
+      try {
+        if (remember) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ p: pass, exp: Date.now() + REMEMBER_MS }));
+          sessionStorage.removeItem(STORAGE_KEY);
+        } else {
+          sessionStorage.setItem(STORAGE_KEY, pass);
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      } catch {}
+    }
+
+    function loadSavedPass() {
+      try {
+        const sp = sessionStorage.getItem(STORAGE_KEY);
+        if (sp) return sp;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (obj && obj.p && obj.exp > Date.now()) return obj.p;
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      return null;
+    }
+
+    function clearSavedPass() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {}
+    }
+
+    function mountUnlocked(html) {
+      const theme = getTheme();
+      const themedHtml = html.replace("<html lang=\"zh-CN\">", `<html lang="zh-CN" data-theme="${theme}">`);
+      const frame = $("appFrame");
+      frame.srcdoc = themedHtml;
+      $("authGate").classList.add("hidden");
+      frame.classList.remove("hidden");
+    }
+
+    function lockBack() {
+      clearSavedPass();
+      const frame = $("appFrame");
+      frame.classList.add("hidden");
+      frame.srcdoc = "";
+      $("authGate").classList.remove("hidden");
+      $("passInput").value = "";
+      showError("");
+      setTimeout(() => $("passInput").focus(), 40);
+    }
+
+    async function attemptUnlock(passphrase, remember, silentFail = false) {
+      const btn = $("btnSubmit");
+      btn.disabled = true;
+      btn.textContent = "正在本地解密...";
+      showError("");
+      try {
+        const bundle = await fetchBundle();
+        const html = await decryptHtml(bundle, passphrase);
+        savePass(passphrase, remember);
+        mountUnlocked(html);
+      } catch (err) {
+        if (silentFail) {
+          clearSavedPass();
+        } else {
+          showError(err.message || "解密失败");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "解密进入看板";
+      }
+    }
+
+    window.addEventListener("message", (evt) => {
+      if (evt.source !== $("appFrame").contentWindow) return;
+      const msg = evt.data || {};
+      if (msg.type === "logout") lockBack();
+      if (msg.type === "toggle-theme") applyTheme(getTheme() === "dark" ? "light" : "dark", true);
+    });
+
+    $("btnTheme").addEventListener("click", () => applyTheme(getTheme() === "dark" ? "light" : "dark", true));
+    $("btnPeek").addEventListener("click", () => {
+      const inp = $("passInput");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      $("btnPeek").textContent = show ? "隐藏" : "显示";
+    });
+    $("unlockForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pass = $("passInput").value.trim();
+      if (!pass) return;
+      attemptUnlock(pass, $("chkRemember").checked, false);
+    });
+
+    // Init theme & auto-unlock if remembered
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark" || savedTheme === "light") applyTheme(savedTheme, false);
+    } catch {}
+
+    const saved = loadSavedPass();
+    if (saved) {
+      attemptUnlock(saved, true, true);
+    } else {
+      setTimeout(() => $("passInput").focus(), 50);
+    }
+  })();
+  </script>
+</body>
+</html>
